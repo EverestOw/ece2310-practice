@@ -1,1 +1,2 @@
 2026-12-03 | Developer agent | Implemented a standalone HTML5 graph visualizer with sidebar controls, SVG canvas, node/edge interactions, editing, deletion, and responsive styling.
+2026-12-03 | Developer agent | Revised implementation adds weighted sample graph generation and Kruskal minimum spanning tree simplification.
