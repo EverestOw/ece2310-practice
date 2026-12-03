@@ -6,14 +6,18 @@ Create an interactable window that visualizes common data structures. The user s
 ## Design
 - User interface is to be partitioned into two windows: a sidebar with actions such as create element, a canvas containing the visualization of the data structure.
 - The canvas has a fixed width and height.
-- 
+- The sidebar is to be on the left.
 
 ### Supported Data structures
 Implement a graph with nodes and edges. Both the nodes and edges must be interactable to the player.
+- Allow the user to generate a sample graph with random weights on edges.
+- Add an action to simplify existing graph on the canvas using minimum spanning tree algorithm
 
 ## Requirements
 - The application must be able to run on web browsers.
 - The application must be rendered in HTML5.
+- Assume the user is using a 16:9 aspect ratio.
+
 
 ## Roles
 There will be three agentic roles:
