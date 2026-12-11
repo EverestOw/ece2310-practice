@@ -3,3 +3,4 @@
 2026-12-08 | Developer agent | Implemented GraphDocs shortest-path interaction with weighted Dijkstra traversal and highlighted results.
 2026-12-10 | Developer agent | Implemented the documented three-pane graph interface, algorithm explanation panel, fixed canvas sizing for the 1920x1080 target, and cycle detection with highlighted results.
 2026-12-11 | Developer agent | Added an Array visualizer alongside Graph, with create, append, remove, edit, random generation, Bubble sort, and Quicksort actions; implemented Binary search with input validation, sorted-array checking, and result selection.
+2026-12-11 | Developer agent | Aligned the browser title with Data Structure Lab, clarified source/destination prompts, and made Dijkstra and minimum-spanning-tree explanations accurately report unreachable and disconnected outcomes.
