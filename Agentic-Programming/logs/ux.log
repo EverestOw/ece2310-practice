@@ -3,3 +3,4 @@
 2026-12-11 | User Experience agent | Added Graph/Array selection and Array controls. Binary search opens a temporary query form with cancel support, highlights a match, and explains the result and comparison steps.
 2026-12-11 | User Experience agent | Clarified Dijkstra's source-versus-destination prompt and added random-array guidance that explains the sorted-input prerequisite for Binary search.
 2026-12-11 | User Experience agent | Added explicit Binary search failure feedback in the algorithm guide for unsorted arrays and preserved the entered query so users can sort and retry without retyping.
+2026-12-11 | User Experience agent | Made the error toast state the Binary search failure and ascending-sort reason directly, complementing the persistent explanation and retry flow.

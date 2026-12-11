@@ -294,7 +294,7 @@
     if (arrayState.values.some((value, index, values) => index > 0 && value < values[index - 1])) {
       setExplanation('Binary search', 'The search failed because the array is not sorted in ascending order.', [{ text: 'Binary search requires an array sorted in ascending order.', complete: true }, { text: 'Sort the array, then submit the query again.', active: true }], 'Search failed');
       render();
-      toast('Binary search failed: sort the array in ascending order first');
+      toast('Binary search failed: the array is not sorted in ascending order');
       return;
     }
     let low = 0, high = arrayState.values.length - 1, comparisons = 0, found = -1;
