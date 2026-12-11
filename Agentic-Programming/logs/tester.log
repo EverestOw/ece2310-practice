@@ -6,3 +6,4 @@
 2026-12-11 | Tester agent | Passed node --check and git diff --check; DOM-mocked interactions passed for empty-array search, Quicksort, Binary search hit highlighting and cancellation, Dijkstra unreachable/same-node cases, and connected/disconnected MST outcomes.
 2026-12-11 | Tester agent | Verified node --check and git diff --check; DOM-mocked Binary search rejected unsorted data with a visible explanation, preserved the query, and succeeded after Quicksort.
 2026-12-11 | Tester agent | Verified the unsorted-array toast text, failed algorithm status, and retained query form with a DOM-mocked submission; JavaScript syntax and diff checks passed.
+2026-12-11 | Tester agent | Passed syntax and diff checks; DOM-mocked tests confirmed the inline unsorted error appears, clears after a successful sorted retry, and is dismissed by Cancel.

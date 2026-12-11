@@ -13,6 +13,7 @@ svg{height:650px;aspect-ratio:auto;min-height:0}
 .array-search-form{margin-top:14px}
 .array-search-actions{display:flex;gap:8px}
 .array-search-actions button{flex:1}
+.array-search-error{margin:8px 0 0;color:#ff9da3;font-size:11px;line-height:1.4}
 .array-element{cursor:pointer}
 .array-element rect{fill:#172237;stroke:#71809b;stroke-width:2;transition:stroke .15s,fill .15s}
 .array-element.selected rect{fill:#29344a;stroke:#ffbd64;stroke-width:4}
