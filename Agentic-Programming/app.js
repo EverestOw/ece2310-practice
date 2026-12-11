@@ -194,7 +194,6 @@
     toast('Array sorted with Quicksort');
   };
   $('binary-search').onclick = () => {
-    if (!arrayState.values.length) { toast('Create or generate an array first'); return; }
     arrayState.searchOpen = true;
     render();
     $('binary-search-value').focus();
