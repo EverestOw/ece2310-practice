@@ -22,6 +22,7 @@
             <button class="action-button" id="sample-graph" type="button"><span>✦</span> Sample graph</button>
             <button class="action-button" id="simplify-graph" type="button"><span>⌁</span> Minimum tree</button>
             <button class="action-button" id="shortest-path" type="button"><span>⇢</span> Shortest path</button>
+            <button class="action-button" id="detect-cycles" type="button"><span>∞</span> Detect cycles</button>
             <button class="action-button" id="fit-graph" type="button"><span>⌗</span> Fit graph</button>
             <button class="action-button danger" id="clear-graph" type="button"><span>×</span> Clear all</button>
           </div>
@@ -71,6 +72,16 @@
           <div id="toast" class="toast" role="status"></div>
         </div>
       </section>
+      <aside class="explanation" aria-label="Algorithm explanation">
+        <div class="explanation-heading">
+          <div><p class="eyebrow">ALGORITHM GUIDE</p><h2 id="explanation-title">How it works</h2></div>
+          <span id="explanation-status" class="explanation-status">Ready</span>
+        </div>
+        <p id="explanation-summary" class="explanation-summary">Choose an algorithm to see its procedure and results here.</p>
+        <ol id="explanation-steps" class="explanation-steps">
+          <li class="explanation-placeholder">Algorithm steps will appear here.</li>
+        </ol>
+      </aside>
     </main>
     <script src="app.js"></script>
   </body>

@@ -6,4 +6,9 @@ Creates graphs within the canvas. Graphs are composed of nodes and edges. Edges 
 ## Requirement
 - Implement a graph with nodes and edges. Both the nodes and edges must be interactable to the player.
 - Allow the user to generate a sample graph with random weights on edges.
-- Add an action to simplify existing graph on the canvas using minimum spanning tree algorithm
+- Add an action to simplify existing graph on the canvas using minimum spanning tree algorithm.
+
+## Algorithms
+- Minimum Spanning Tree
+- Djikstra's Algorithm
+- Detect Cycles within graph
