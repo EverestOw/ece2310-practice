@@ -6,3 +6,13 @@
 @media(max-width:1050px){.app-shell{grid-template-columns:260px minmax(500px,1fr)}.explanation{grid-column:1/-1;border-left:0;border-top:1px solid #27344a;min-height:230px}.explanation-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.explanation-steps li:not(:last-child)::after{display:none}}
 /* Keep the graph's documented 1000x650 viewBox at a predictable height. */
 svg{height:650px;aspect-ratio:auto;min-height:0}
+.structure-picker{display:grid;gap:6px;color:#8190aa;font-size:10px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
+.structure-picker select,.array-append-input input{border:1px solid #34435b;border-radius:6px;background:#172237;color:#e7edf8;padding:8px;font:inherit;letter-spacing:normal;text-transform:none}
+.array-append-input{grid-column:1/-1;display:grid;gap:6px;color:#8997af;font-size:11px}
+.array-append-input input{width:100%;font-size:13px}
+.array-element{cursor:pointer}
+.array-element rect{fill:#172237;stroke:#71809b;stroke-width:2;transition:stroke .15s,fill .15s}
+.array-element.selected rect{fill:#29344a;stroke:#ffbd64;stroke-width:4}
+.array-element text{fill:#f3f6fb;font-size:18px;font-weight:750;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.array-element .array-index{fill:#8190aa;font-size:11px;font-weight:500}
+@media(max-width:1100px){.structure-picker{order:3}.stats{order:2}.topbar{flex-wrap:wrap;gap:15px}}

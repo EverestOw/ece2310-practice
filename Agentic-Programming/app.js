@@ -4,6 +4,8 @@
   const edgesLayer = document.querySelector('#edges-layer');
   const colors = ['#6d8cff', '#ff7d91', '#62d5b1', '#c488ff', '#f4b860'];
   const state = { nodes: [], edges: [], selected: null, mode: 'select', nextId: 1, edgeStart: null, pathStart: null, path: [], cycleEdges: [], cycleNodes: [], dragging: null, explanation: { title: 'How it works', status: 'Ready', summary: 'Choose an algorithm to see its procedure and results here.', steps: [] } };
+  const arrayState = { values: [], selected: null };
+  let currentStructure = 'graph';
   const $ = id => document.getElementById(id);
   const escapeHtml = value => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const nodeById = id => state.nodes.find(node => node.id === id);
@@ -26,7 +28,7 @@
   function simplifyGraph() { if (state.nodes.length < 2 || state.edges.length === 0) { toast('Add a connected graph first'); return; } const parent = new Map(state.nodes.map(node => [node.id, node.id])); const find = id => { while (parent.get(id) !== id) { parent.set(id, parent.get(parent.get(id))); id = parent.get(id); } return id; }; const union = (a, b) => { a = find(a); b = find(b); if (a === b) return false; parent.set(a, b); return true; }; const chosen = []; [...state.edges].sort((a, b) => a.weight - b.weight).forEach(edge => { if (union(edge.from, edge.to)) chosen.push(edge); }); if (chosen.length < state.nodes.length - 1) { toast('MST needs a connected graph'); return; } state.edges = chosen; state.selected = null; state.path = []; render(); toast(`Minimum spanning tree: ${chosen.length} edges`); }
   function calculateShortestPath(start, end) { const distance = new Map(state.nodes.map(node => [node.id, Infinity])), previous = new Map(), unvisited = new Set(state.nodes.map(node => node.id)); distance.set(start, 0); while (unvisited.size) { let current = null; for (const id of unvisited) if (current === null || distance.get(id) < distance.get(current)) current = id; if (current === null || distance.get(current) === Infinity) break; unvisited.delete(current); if (current === end) break; for (const edge of state.edges) { const neighbor = edge.from === current ? edge.to : (!edge.directed && edge.to === current ? edge.from : null); if (!neighbor || !unvisited.has(neighbor)) continue; const next = distance.get(current) + Number(edge.weight || 0); if (next < distance.get(neighbor)) { distance.set(neighbor, next); previous.set(neighbor, current); } } } if (!previous.has(end) && start !== end) return null; const path = []; for (let id = end; id !== undefined; id = previous.get(id)) path.unshift(id); return { path, distance: distance.get(end) }; }
   function shortestPath() { if (state.nodes.length < 2 || !state.edges.length) { toast('Add a connected graph first'); return; } state.mode = 'path'; state.pathStart = null; state.path = []; state.selected = null; render(); toast('Choose a source node'); }
-  function removeSelected() { const selection = state.selected; if (!selection) return; if (selection.type === 'node') { state.nodes = state.nodes.filter(node => node.id !== selection.id); state.edges = state.edges.filter(edge => edge.from !== selection.id && edge.to !== selection.id); } else state.edges = state.edges.filter(edge => edge.id !== selection.id); state.selected = null; state.path = []; render(); toast('Selection deleted'); }
+  function removeSelected() { if (currentStructure === 'array') { removeArrayValue(); return; } const selection = state.selected; if (!selection) return; if (selection.type === 'node') { state.nodes = state.nodes.filter(node => node.id !== selection.id); state.edges = state.edges.filter(edge => edge.from !== selection.id && edge.to !== selection.id); } else state.edges = state.edges.filter(edge => edge.id !== selection.id); state.selected = null; state.path = []; render(); toast('Selection deleted'); }
   $('add-node').onclick = () => { state.mode = 'node'; addNode(); state.mode = 'select'; render(); }; $('add-edge').onclick = () => { if (state.nodes.length < 2) { toast('Add at least two nodes first'); return; } state.mode = 'edge'; state.edgeStart = null; render(); }; $('sample-graph').onclick = sampleGraph; $('simplify-graph').onclick = simplifyGraph; $('shortest-path').onclick = shortestPath; $('delete-selected').onclick = removeSelected;
   $('clear-graph').onclick = () => { state.nodes = []; state.edges = []; state.selected = null; state.path = []; render(); toast('Graph cleared'); }; $('fit-graph').onclick = () => { if (!state.nodes.length) { toast('There is nothing to fit'); return; } const xs = state.nodes.map(node => node.x), ys = state.nodes.map(node => node.y), minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys), scale = Math.min(760 / Math.max(1, maxX - minX), 430 / Math.max(1, maxY - minY), 1); state.nodes.forEach(node => { node.x = 500 + (node.x - (minX + maxX) / 2) * scale; node.y = 325 + (node.y - (minY + maxY) / 2) * scale; }); render(); toast('Graph fitted to canvas'); };
   $('node-form').onsubmit = event => { event.preventDefault(); const node = nodeById(state.selected.id); node.label = $('node-label').value.trim() || node.id; node.color = $('node-color').value; render(); toast('Node updated'); }; $('edge-form').onsubmit = event => { event.preventDefault(); const edge = state.edges.find(item => item.id === state.selected.id); edge.weight = Number($('edge-weight').value) || 0; edge.directed = $('edge-directed').checked; render(); toast('Edge updated'); };
@@ -42,9 +44,152 @@
   }
   $('detect-cycles').onclick = detectCycles;
   const originalRender = render;
-  render = () => { originalRender(); state.cycleEdges.forEach(id => document.querySelector(`[data-edge="${id}"] .edge`)?.classList.add('cycle-edge')); state.cycleNodes.forEach(id => document.querySelector(`[data-node="${id}"]`)?.classList.add('cycle-node')); renderExplanation(); };
+  render = () => { originalRender(); state.cycleEdges.forEach(id => document.querySelector(`[data-edge="${id}"] .edge`)?.classList.add('cycle-edge')); state.cycleNodes.forEach(id => document.querySelector(`[data-node="${id}"]`)?.classList.add('cycle-node')); renderArray(); if (currentStructure === 'array') $('mode-label').textContent = 'Array view · click an element to select'; renderExplanation(); };
   $('simplify-graph').onclick = () => { simplifyGraph(); if (state.edges.length === state.nodes.length - 1) setExplanation('Minimum spanning tree', `Kruskal retained ${state.edges.length} edges and removed cycle-forming edges.`, [{ text: 'Sort edges by increasing weight.', complete: true }, { text: 'Keep an edge when it joins two separate components.', complete: true }, { text: `Result: ${state.edges.length} edges remain in the spanning tree.`, active: true }], 'Complete'); render(); };
   $('shortest-path').onclick = () => { shortestPath(); if (state.mode === 'path') { setExplanation('Dijkstra shortest path', 'Select a source node, then a destination node.', [{ text: 'Choose a source node.', active: true }, { text: 'Choose a destination node.' }, { text: 'Dijkstra follows the lowest known distance.' }], 'Awaiting input'); render(); } };
   svg.addEventListener('click', () => setTimeout(() => { if (state.mode === 'path' && state.pathStart) { state.explanation.steps = [{ text: `Source selected: ${state.pathStart}.`, complete: true }, { text: 'Choose a destination node.', active: true }, { text: 'Dijkstra updates distances and follows the shortest route.' }]; state.explanation.status = 'Awaiting input'; renderExplanation(); } else if (state.path.length > 1) { state.explanation.summary = `Dijkstra found the highlighted route with total weight ${state.path.reduce((sum, id, index) => { if (index === 0) return sum; const edge = state.edges.find(candidate => (candidate.from === state.path[index - 1] && candidate.to === id) || (!candidate.directed && candidate.to === state.path[index - 1] && candidate.from === id)); return sum + Number(edge?.weight || 0); }, 0)}.`; state.explanation.steps = [{ text: `Start at ${state.path[0]}.`, complete: true }, { text: `Follow the lowest-distance route: ${state.path.join(' → ')}.`, complete: true }, { text: 'The highlighted route is the shortest path.', active: true }]; state.explanation.status = 'Complete'; renderExplanation(); } }, 0), true);
+  const arrayCanvas = $('array-canvas');
+  const arrayElementsLayer = $('array-elements-layer');
+  function renderArray() {
+    const values = arrayState.values;
+    $('array-count').textContent = values.length;
+    $('array-canvas-empty').classList.toggle('hidden', values.length > 0);
+    arrayElementsLayer.innerHTML = '';
+    if (values.length) {
+      const gap = Math.min(12, 240 / Math.max(1, values.length - 1));
+      const cellWidth = Math.max(8, (880 - gap * (values.length - 1)) / values.length);
+      const totalWidth = values.length * cellWidth + (values.length - 1) * gap;
+      const startX = (1000 - totalWidth) / 2;
+      const fontSize = Math.min(18, cellWidth * 0.36);
+      arrayElementsLayer.innerHTML = values.map((value, index) => {
+        const selected = arrayState.selected === index ? 'selected' : '';
+        const x = startX + index * (cellWidth + gap);
+        return `<g class="array-element ${selected}" data-index="${index}" transform="translate(${x},285)"><rect width="${cellWidth}" height="76" rx="8"/><text x="${cellWidth / 2}" y="38" style="font-size:${fontSize}px">${value}</text><text class="array-index" x="${cellWidth / 2}" y="103">${index}</text></g>`;
+      }).join('');
+    }
+    const hasSelection = arrayState.selected !== null;
+    $('array-form').classList.toggle('hidden', !hasSelection);
+    $('array-empty-inspector').classList.toggle('hidden', hasSelection);
+    $('array-selection').textContent = hasSelection ? `Index ${arrayState.selected}` : 'Nothing selected';
+    if (hasSelection) $('array-value').value = values[arrayState.selected];
+  }
+  function removeArrayValue() {
+    if (arrayState.selected === null) { toast('Select an array element first'); return; }
+    arrayState.values.splice(arrayState.selected, 1);
+    arrayState.selected = arrayState.values.length ? Math.min(arrayState.selected, arrayState.values.length - 1) : null;
+    render();
+    toast('Array element removed');
+  }
+  function switchStructure(structure) {
+    currentStructure = structure;
+    const isArray = structure === 'array';
+    $('graph-canvas').classList.toggle('hidden', isArray);
+    arrayCanvas.classList.toggle('hidden', !isArray);
+    document.querySelectorAll('.graph-only').forEach(element => element.classList.toggle('hidden', isArray));
+    document.querySelectorAll('.array-only').forEach(element => element.classList.toggle('hidden', !isArray));
+    $('structure-eyebrow').textContent = `DATA STRUCTURE / ${structure.toUpperCase()}`;
+    $('workspace-title').textContent = isArray ? 'Explore your array' : 'Explore your graph';
+    $('mode-label').textContent = isArray ? 'Array view · click an element to select' : 'Select mode';
+    document.querySelector('.canvas-hint').textContent = isArray ? 'Select an element to update or remove it' : 'Scroll to zoom · Drag canvas to pan';
+    setExplanation('How it works', isArray ? 'Create or generate an array, then choose a sorting algorithm.' : 'Choose an algorithm to see its procedure and results here.', [], 'Ready');
+    render();
+  }
+  $('data-structure-select').addEventListener('change', event => switchStructure(event.target.value));
+  $('create-array').onclick = () => {
+    if (arrayState.values.length) { toast('Remove the current elements before creating a new array'); return; }
+    arrayState.values = [0];
+    arrayState.selected = 0;
+    setExplanation('Array created', 'An array with one numeric element is ready.', [{ text: 'Create an array containing one element.', complete: true }, { text: 'Select the element to update its value.', active: true }], 'Ready');
+    render();
+  };
+  $('append-array').onclick = () => {
+    const input = $('append-value');
+    const value = Number(input.value);
+    if (input.value.trim() === '' || !Number.isFinite(value)) { toast('Enter a valid number to append'); return; }
+    arrayState.values.push(value);
+    arrayState.selected = arrayState.values.length - 1;
+    render();
+    toast('Value appended');
+  };
+  $('remove-array').onclick = removeArrayValue;
+  $('sample-array').onclick = () => {
+    const length = Math.floor(Math.random() * 7) + 4;
+    arrayState.values = Array.from({ length }, () => Math.floor(Math.random() * 100));
+    arrayState.selected = null;
+    setExplanation('Random array', `Generated ${length} numeric elements with values from 0 to 99.`, [{ text: 'Choose a random array length.', complete: true }, { text: 'Generate an integer from 0 to 99 for each element.', complete: true }, { text: 'Sort the values with Bubble sort or Quicksort.', active: true }], 'Ready');
+    render();
+  };
+  $('array-form').onsubmit = event => {
+    event.preventDefault();
+    if (arrayState.selected === null) return;
+    const input = $('array-value');
+    const value = Number(input.value);
+    if (input.value.trim() === '' || !Number.isFinite(value)) { toast('Enter a valid number'); return; }
+    arrayState.values[arrayState.selected] = value;
+    render();
+    toast('Array value updated');
+  };
+  arrayCanvas.addEventListener('click', event => {
+    const element = event.target.closest('[data-index]');
+    if (!element) {
+      arrayState.selected = null;
+      render();
+      return;
+    }
+    arrayState.selected = Number(element.dataset.index);
+    render();
+  });
+  $('bubble-sort').onclick = () => {
+    if (arrayState.values.length < 2) { toast('Create an array with at least two elements'); return; }
+    let swaps = 0, passes = 0;
+    for (let end = arrayState.values.length - 1; end > 0; end -= 1) {
+      let swapped = false;
+      passes += 1;
+      for (let index = 0; index < end; index += 1) {
+        if (arrayState.values[index] > arrayState.values[index + 1]) {
+          [arrayState.values[index], arrayState.values[index + 1]] = [arrayState.values[index + 1], arrayState.values[index]];
+          swaps += 1;
+          swapped = true;
+        }
+      }
+      if (!swapped) break;
+    }
+    arrayState.selected = null;
+    setExplanation('Bubble sort', `Sorted ${arrayState.values.length} elements in ${passes} pass${passes === 1 ? '' : 'es'} with ${swaps} swap${swaps === 1 ? '' : 's'}.`, [{ text: 'Compare each adjacent pair of elements.', complete: true }, { text: 'Swap a pair when the left value is greater than the right value.', complete: true }, { text: 'Repeat passes until no swaps are needed.', active: true }], 'Complete');
+    render();
+    toast('Array sorted with Bubble sort');
+  };
+  $('quick-sort').onclick = () => {
+    if (arrayState.values.length < 2) { toast('Create an array with at least two elements'); return; }
+    const values = arrayState.values;
+    const ranges = [[0, values.length - 1]];
+    while (ranges.length) {
+      let [low, high] = ranges.pop();
+      while (low < high) {
+        let left = low, right = high;
+        const pivot = values[Math.floor((low + high) / 2)];
+        while (left <= right) {
+          while (values[left] < pivot) left += 1;
+          while (values[right] > pivot) right -= 1;
+          if (left <= right) {
+            [values[left], values[right]] = [values[right], values[left]];
+            left += 1;
+            right -= 1;
+          }
+        }
+        if (right - low > high - left) {
+          if (low < right) ranges.push([low, right]);
+          low = left;
+        } else {
+          if (left < high) ranges.push([left, high]);
+          high = right;
+        }
+      }
+    }
+    arrayState.selected = null;
+    setExplanation('Quicksort', `Sorted ${values.length} elements using partitioning around pivot values.`, [{ text: 'Choose a pivot value from the current range.', complete: true }, { text: 'Partition values so smaller values precede the pivot and larger values follow it.', complete: true }, { text: 'Repeat on each remaining range until sorted.', active: true }], 'Complete');
+    render();
+    toast('Array sorted with Quicksort');
+  };
   render();
 })();

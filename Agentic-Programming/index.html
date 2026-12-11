@@ -8,13 +8,13 @@
   </head>
   <body>
     <main class="app-shell">
-      <aside class="sidebar" aria-label="Graph controls">
+      <aside class="sidebar" aria-label="Data structure controls">
         <div class="brand">
-          <span class="brand-mark">GL</span>
-          <div><p class="eyebrow">INTERACTIVE</p><h1>Graph Lab</h1></div>
+          <span class="brand-mark">DS</span>
+          <div><p class="eyebrow">INTERACTIVE</p><h1>Data Structure Lab</h1></div>
         </div>
 
-        <section class="panel-section">
+        <section class="panel-section graph-only">
           <div class="section-heading"><span>Actions</span><span class="shortcut">⌘ K</span></div>
           <div class="action-grid">
             <button class="action-button primary" id="add-node" type="button"><span>＋</span> Add node</button>
@@ -28,7 +28,20 @@
           </div>
         </section>
 
-        <section class="panel-section inspector" aria-live="polite">
+        <section class="panel-section array-only hidden">
+          <div class="section-heading"><span>Array actions</span></div>
+          <div class="action-grid">
+            <button class="action-button primary" id="create-array" type="button"><span>＋</span> Create array</button>
+            <label class="array-append-input" for="append-value">Value to append<input id="append-value" type="number" step="any" value="0" /></label>
+            <button class="action-button" id="append-array" type="button"><span>＋</span> Append value</button>
+            <button class="action-button" id="remove-array" type="button"><span>−</span> Remove selected</button>
+            <button class="action-button" id="sample-array" type="button"><span>✦</span> Random array</button>
+            <button class="action-button" id="bubble-sort" type="button"><span>↕</span> Bubble sort</button>
+            <button class="action-button" id="quick-sort" type="button"><span>↕</span> Quicksort</button>
+          </div>
+        </section>
+
+        <section class="panel-section inspector graph-only" aria-live="polite">
           <div class="section-heading"><span>Inspector</span><span id="selection-type">Nothing selected</span></div>
           <div id="empty-inspector" class="empty-state">Select a node or edge on the canvas to inspect it.</div>
           <form id="node-form" class="edit-form hidden">
@@ -47,19 +60,38 @@
           <button id="delete-selected" class="delete-button hidden" type="button">Delete selected</button>
         </section>
 
-        <section class="panel-section help-panel">
+        <section class="panel-section array-only hidden" aria-live="polite">
+          <div class="section-heading"><span>Selected element</span><span id="array-selection">Nothing selected</span></div>
+          <form id="array-form" class="edit-form hidden">
+            <label for="array-value">Number value</label>
+            <input id="array-value" type="number" step="any" />
+            <button class="save-button" type="submit">Update value</button>
+          </form>
+          <div id="array-empty-inspector" class="empty-state">Select an array element to update or remove it.</div>
+        </section>
+
+        <section class="panel-section help-panel graph-only">
           <div class="section-heading"><span>Quick tips</span><span>?</span></div>
           <p><strong>Click</strong> a node or edge to select it.</p>
           <p><strong>Drag</strong> nodes to reposition them.</p>
           <p>Use <strong>Add edge</strong>, then click two nodes.</p>
         </section>
-        <footer><span class="status-dot"></span> Graph ready <span class="version">v1.0</span></footer>
+        <footer><span class="status-dot"></span> Visualizer ready <span class="version">v1.0</span></footer>
       </aside>
 
       <section class="workspace">
         <header class="topbar">
-          <div><p class="eyebrow">DATA STRUCTURE / GRAPH</p><h2>Explore your graph</h2></div>
-          <div class="stats" aria-label="Graph statistics"><span><b id="node-count">0</b> nodes</span><span><b id="edge-count">0</b> edges</span></div>
+          <div><p class="eyebrow" id="structure-eyebrow">DATA STRUCTURE / GRAPH</p><h2 id="workspace-title">Explore your graph</h2></div>
+          <label class="structure-picker" for="data-structure-select">
+            <span>Data structure</span>
+            <select id="data-structure-select">
+              <option value="graph">Graph</option>
+              <option value="array">Array</option>
+              <option value="list" disabled>List (coming soon)</option>
+            </select>
+          </label>
+          <div class="stats graph-only" aria-label="Graph statistics"><span><b id="node-count">0</b> nodes</span><span><b id="edge-count">0</b> edges</span></div>
+          <div class="stats array-only hidden" aria-label="Array statistics"><span><b id="array-count">0</b> elements</span></div>
         </header>
         <div class="canvas-wrap">
           <div class="canvas-toolbar"><span id="mode-label">Select mode</span><span class="canvas-hint">Scroll to zoom · Drag canvas to pan</span></div>
@@ -68,6 +100,12 @@
             <rect class="canvas-grid" width="1000" height="650" fill="url(#grid)" />
             <g id="edges-layer"></g><g id="nodes-layer"></g>
             <g id="canvas-empty"><circle cx="500" cy="295" r="32" fill="#182338" stroke="#34435b" stroke-width="2" /><path d="M500 278v34M483 295h34" stroke="#72819b" stroke-width="2" stroke-linecap="round" /><text x="500" y="360" text-anchor="middle">Your graph is empty</text><text class="subtext" x="500" y="384" text-anchor="middle">Add a node to get started</text></g>
+          </svg>
+          <svg id="array-canvas" viewBox="0 0 1000 650" role="application" aria-label="Interactive array canvas" class="hidden">
+            <defs><pattern id="array-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 32" fill="none" stroke="#263348" stroke-width="1" opacity=".5" /></pattern></defs>
+            <rect class="canvas-grid" width="1000" height="650" fill="url(#array-grid)" />
+            <g id="array-elements-layer"></g>
+            <g id="array-canvas-empty"><circle cx="500" cy="295" r="32" fill="#182338" stroke="#34435b" stroke-width="2" /><path d="M500 278v34M483 295h34" stroke="#72819b" stroke-width="2" stroke-linecap="round" /><text x="500" y="360" text-anchor="middle">Your array is empty</text><text class="subtext" x="500" y="384" text-anchor="middle">Create an array to get started</text></g>
           </svg>
           <div id="toast" class="toast" role="status"></div>
         </div>

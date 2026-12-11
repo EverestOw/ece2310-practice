@@ -8,12 +8,15 @@ Create an interactable window that visualizes common data structures. The user s
 - The canvas contains the visualization of the data structure. It is located in the center. It has a fixed width and height.
 - The action sidebar is to be on the left. It will contain actions such as create element.
 - The explanation shows the step-by-step procedure of the algorithm used. It is a sidebar is on the right.
+- Header bar allows user to select between various data structures.
 
 ### Explanation window
 -
 
-### Supported Data structures
-- Graph requirements are outlined in GraphDocs.md
+### Data structures
+- Graph. Requirements are outlined in GraphDocs.md
+- Array. Requirements are outlined in ArrayDocs.md
+- List. Placeholder
 
 ## Requirements
 - The application must be able to run on web browsers.
