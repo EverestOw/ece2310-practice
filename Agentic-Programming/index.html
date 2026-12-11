@@ -38,7 +38,16 @@
             <button class="action-button" id="sample-array" type="button"><span>✦</span> Random array</button>
             <button class="action-button" id="bubble-sort" type="button"><span>↕</span> Bubble sort</button>
             <button class="action-button" id="quick-sort" type="button"><span>↕</span> Quicksort</button>
+            <button class="action-button" id="binary-search" type="button"><span>⌕</span> Binary search</button>
           </div>
+          <form id="binary-search-form" class="edit-form array-search-form hidden">
+            <label for="binary-search-value">Value to find</label>
+            <input id="binary-search-value" type="number" step="any" />
+            <div class="array-search-actions">
+              <button class="save-button" type="submit">Search</button>
+              <button class="action-button" id="cancel-binary-search" type="button">Cancel</button>
+            </div>
+          </form>
         </section>
 
         <section class="panel-section inspector graph-only" aria-live="polite">

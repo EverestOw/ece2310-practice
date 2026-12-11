@@ -4,7 +4,7 @@
   const edgesLayer = document.querySelector('#edges-layer');
   const colors = ['#6d8cff', '#ff7d91', '#62d5b1', '#c488ff', '#f4b860'];
   const state = { nodes: [], edges: [], selected: null, mode: 'select', nextId: 1, edgeStart: null, pathStart: null, path: [], cycleEdges: [], cycleNodes: [], dragging: null, explanation: { title: 'How it works', status: 'Ready', summary: 'Choose an algorithm to see its procedure and results here.', steps: [] } };
-  const arrayState = { values: [], selected: null };
+  const arrayState = { values: [], selected: null, searchOpen: false };
   let currentStructure = 'graph';
   const $ = id => document.getElementById(id);
   const escapeHtml = value => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -70,6 +70,7 @@
     const hasSelection = arrayState.selected !== null;
     $('array-form').classList.toggle('hidden', !hasSelection);
     $('array-empty-inspector').classList.toggle('hidden', hasSelection);
+    $('binary-search-form').classList.toggle('hidden', !arrayState.searchOpen);
     $('array-selection').textContent = hasSelection ? `Index ${arrayState.selected}` : 'Nothing selected';
     if (hasSelection) $('array-value').value = values[arrayState.selected];
   }
@@ -91,7 +92,8 @@
     $('workspace-title').textContent = isArray ? 'Explore your array' : 'Explore your graph';
     $('mode-label').textContent = isArray ? 'Array view · click an element to select' : 'Select mode';
     document.querySelector('.canvas-hint').textContent = isArray ? 'Select an element to update or remove it' : 'Scroll to zoom · Drag canvas to pan';
-    setExplanation('How it works', isArray ? 'Create or generate an array, then choose a sorting algorithm.' : 'Choose an algorithm to see its procedure and results here.', [], 'Ready');
+    arrayState.searchOpen = false;
+    setExplanation('How it works', isArray ? 'Create or generate an array, then choose a sorting or search algorithm.' : 'Choose an algorithm to see its procedure and results here.', [], 'Ready');
     render();
   }
   $('data-structure-select').addEventListener('change', event => switchStructure(event.target.value));
@@ -190,6 +192,46 @@
     setExplanation('Quicksort', `Sorted ${values.length} elements using partitioning around pivot values.`, [{ text: 'Choose a pivot value from the current range.', complete: true }, { text: 'Partition values so smaller values precede the pivot and larger values follow it.', complete: true }, { text: 'Repeat on each remaining range until sorted.', active: true }], 'Complete');
     render();
     toast('Array sorted with Quicksort');
+  };
+  $('binary-search').onclick = () => {
+    if (!arrayState.values.length) { toast('Create or generate an array first'); return; }
+    arrayState.searchOpen = true;
+    render();
+    $('binary-search-value').focus();
+  };
+  $('cancel-binary-search').onclick = () => {
+    arrayState.searchOpen = false;
+    $('binary-search-value').value = '';
+    render();
+  };
+  $('binary-search-form').onsubmit = event => {
+    event.preventDefault();
+    const input = $('binary-search-value');
+    const query = Number(input.value);
+    if (input.value.trim() === '' || !Number.isFinite(query)) { toast('Enter a valid number to search for'); return; }
+    if (arrayState.values.some((value, index, values) => index > 0 && value < values[index - 1])) {
+      toast('Sort the array in ascending order before searching');
+      return;
+    }
+    let low = 0, high = arrayState.values.length - 1, comparisons = 0, found = -1;
+    while (low <= high) {
+      const middle = Math.floor((low + high) / 2);
+      comparisons += 1;
+      if (arrayState.values[middle] === query) { found = middle; break; }
+      if (arrayState.values[middle] < query) low = middle + 1;
+      else high = middle - 1;
+    }
+    arrayState.selected = found >= 0 ? found : null;
+    arrayState.searchOpen = false;
+    input.value = '';
+    setExplanation(
+      'Binary search',
+      found >= 0 ? `Found ${query} at index ${found} after ${comparisons} comparison${comparisons === 1 ? '' : 's'}.` : `${query} was not found after ${comparisons} comparison${comparisons === 1 ? '' : 's'}.`,
+      [{ text: 'Check that the array is sorted in ascending order.', complete: true }, { text: 'Compare the query with the middle element and discard half of the remaining range.', complete: true }, { text: found >= 0 ? `Result: ${query} is at index ${found}.` : `Result: ${query} is not in the array.`, active: true }],
+      found >= 0 ? 'Found' : 'Not found'
+    );
+    render();
+    toast(found >= 0 ? `Value found at index ${found}` : 'Value not found');
   };
   render();
 })();

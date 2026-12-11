@@ -10,6 +10,9 @@ svg{height:650px;aspect-ratio:auto;min-height:0}
 .structure-picker select,.array-append-input input{border:1px solid #34435b;border-radius:6px;background:#172237;color:#e7edf8;padding:8px;font:inherit;letter-spacing:normal;text-transform:none}
 .array-append-input{grid-column:1/-1;display:grid;gap:6px;color:#8997af;font-size:11px}
 .array-append-input input{width:100%;font-size:13px}
+.array-search-form{margin-top:14px}
+.array-search-actions{display:flex;gap:8px}
+.array-search-actions button{flex:1}
 .array-element{cursor:pointer}
 .array-element rect{fill:#172237;stroke:#71809b;stroke-width:2;transition:stroke .15s,fill .15s}
 .array-element.selected rect{fill:#29344a;stroke:#ffbd64;stroke-width:4}

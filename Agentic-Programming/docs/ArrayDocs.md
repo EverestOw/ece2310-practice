@@ -5,6 +5,7 @@ Creates and renders visualization of an array within the Canvas. Each element of
 
 ## Requirements
 - All array elements must share the same datatype.
+- Binary search requires the array to be sorted in ascending order.
 
 ## Actions
 - Create an array of one element.
@@ -16,3 +17,4 @@ Creates and renders visualization of an array within the Canvas. Each element of
 ## Algorithms
 - Bubblesort
 - Quicksort
+- Binary search. When action button is clicked, a textfield will temporarily appear to accept user input. Input is the query to search within the array.
