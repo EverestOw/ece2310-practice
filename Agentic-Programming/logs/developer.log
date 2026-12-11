@@ -7,3 +7,4 @@
 2026-12-11 | Developer agent | Updated Binary search failure handling: unsorted arrays now set a clear failed status and explanation, preserve the query, and keep the form open so the user can sort and retry.
 2026-12-11 | Developer agent | Matched the Binary search toast text to ArrayDocs.md by explicitly stating that the search failed because the array is not sorted in ascending order.
 2026-12-11 | Developer agent | Added an inline accessible Binary search alert beside the query form; invalid and unsorted submissions are shown there, and cancel/success clears the alert.
+2026-12-11 | Developer agent | Added explicit success, error, and informational feedback styles; action toasts and algorithm status badges now use green for success and red for failures.

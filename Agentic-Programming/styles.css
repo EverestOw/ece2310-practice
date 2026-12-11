@@ -19,4 +19,10 @@ svg{height:650px;aspect-ratio:auto;min-height:0}
 .array-element.selected rect{fill:#29344a;stroke:#ffbd64;stroke-width:4}
 .array-element text{fill:#f3f6fb;font-size:18px;font-weight:750;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 .array-element .array-index{fill:#8190aa;font-size:11px;font-weight:500}
+.toast.toast-info{background:#e7edf8;color:#152035}
+.toast.toast-success{background:#185b3d;color:#e5fff1;border:1px solid #6ee7a1}
+.toast.toast-error{background:#6f2934;color:#fff0f1;border:1px solid #ff7d91}
+.explanation-status{color:#9eacc1}
+.explanation-status.status-success{color:#6ee7a1}
+.explanation-status.status-error{color:#ff7d91}
 @media(max-width:1100px){.structure-picker{order:3}.stats{order:2}.topbar{flex-wrap:wrap;gap:15px}}

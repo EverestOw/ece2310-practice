@@ -11,10 +11,10 @@
   const nodeById = id => state.nodes.find(node => node.id === id);
   const uniqueEdgeId = () => { let index = 1; while (state.edges.some(edge => edge.id === `E${index}`)) index += 1; return `E${index}`; };
   const point = event => { const svgPoint = svg.createSVGPoint(); svgPoint.x = event.clientX; svgPoint.y = event.clientY; const result = svgPoint.matrixTransform(svg.getScreenCTM().inverse()); return { x: Math.max(35, Math.min(965, result.x)), y: Math.max(45, Math.min(605, result.y)) }; };
-  function toast(message) { const element = $('toast'); element.textContent = message; element.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => element.classList.remove('show'), 2200); }
+  function toast(message, type = 'info') { const element = $('toast'); element.textContent = message; element.classList.remove('toast-success', 'toast-error', 'toast-info'); element.classList.add(`toast-${type}`, 'show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => element.classList.remove('show'), 2200); }
   function pathContainsEdge(edge) { return state.path.some((id, index) => index < state.path.length - 1 && ((state.path[index] === edge.from && state.path[index + 1] === edge.to) || (state.path[index] === edge.to && state.path[index + 1] === edge.from))); }
   function setExplanation(title, summary, steps, status = 'Ready') { state.explanation = { title, summary, steps, status }; }
-  function renderExplanation() { const explanation = state.explanation; $('explanation-title').textContent = explanation.title; $('explanation-summary').textContent = explanation.summary; $('explanation-status').textContent = explanation.status; $('explanation-steps').innerHTML = explanation.steps.length ? explanation.steps.map(step => `<li class="${step.complete ? 'complete' : ''} ${step.active ? 'active' : ''}">${escapeHtml(step.text)}</li>`).join('') : '<li class="explanation-placeholder">Algorithm steps will appear here.</li>'; }
+  function renderExplanation() { const explanation = state.explanation, status = $('explanation-status'), successful = ['Complete', 'Found', 'Cycle found', 'No cycles'].includes(explanation.status), failed = ['Cannot complete', 'No path', 'Search failed'].includes(explanation.status); $('explanation-title').textContent = explanation.title; $('explanation-summary').textContent = explanation.summary; status.textContent = explanation.status; status.classList.remove('status-success', 'status-error', 'status-info'); status.classList.add(successful ? 'status-success' : failed ? 'status-error' : 'status-info'); $('explanation-steps').innerHTML = explanation.steps.length ? explanation.steps.map(step => `<li class="${step.complete ? 'complete' : ''} ${step.active ? 'active' : ''}">${escapeHtml(step.text)}</li>`).join('') : '<li class="explanation-placeholder">Algorithm steps will appear here.</li>'; }
   function render() {
     $('node-count').textContent = state.nodes.length; $('edge-count').textContent = state.edges.length; $('canvas-empty').classList.toggle('hidden', state.nodes.length > 0);
     edgesLayer.innerHTML = state.edges.map(edge => { const from = nodeById(edge.from), to = nodeById(edge.to); if (!from || !to) return ''; const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy), ux = dx / length, uy = dy / length, x1 = from.x + ux * 29, y1 = from.y + uy * 29, x2 = to.x - ux * 29, y2 = to.y - uy * 29; const selected = state.selected?.type === 'edge' && state.selected.id === edge.id ? 'selected' : ''; const pathEdge = pathContainsEdge(edge) ? 'path-edge' : ''; return `<g data-edge="${edge.id}"><line class="edge ${selected} ${pathEdge}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${edge.directed ? 'marker-end="url(#arrow)"' : ''}/><text class="edge-label" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 7}" text-anchor="middle">${edge.weight}</text></g>`; }).join('');
@@ -23,13 +23,13 @@
   }
   function select(type, id) { state.selected = { type, id }; render(); }
   function updateInspector() { const selection = state.selected; $('empty-inspector').classList.toggle('hidden', Boolean(selection)); $('node-form').classList.toggle('hidden', !selection || selection.type !== 'node'); $('edge-form').classList.toggle('hidden', !selection || selection.type !== 'edge'); $('delete-selected').classList.toggle('hidden', !selection); $('selection-type').textContent = selection ? (selection.type === 'node' ? 'Node selected' : 'Edge selected') : 'Nothing selected'; if (!selection) return; if (selection.type === 'node') { const node = nodeById(selection.id); $('node-label').value = node.label; $('node-color').value = node.color; } else { const edge = state.edges.find(item => item.id === selection.id); $('edge-weight').value = edge.weight; $('edge-directed').checked = edge.directed; } }
-  function addNode(x = 180 + Math.random() * 640, y = 150 + Math.random() * 390) { const id = `N${state.nextId++}`; state.nodes.push({ id, label: id, color: colors[(state.nextId - 2) % colors.length], x, y }); select('node', id); toast(`${id} added`); }
-  function sampleGraph() { state.nodes = []; state.edges = []; state.selected = null; state.path = []; state.mode = 'select'; state.nextId = 1; [[210, 170], [500, 130], [790, 180], [180, 430], [500, 500], [820, 420]].forEach(([x, y]) => state.nodes.push({ id: `N${state.nextId++}`, label: `N${state.nextId - 1}`, color: colors[(state.nextId - 2) % colors.length], x, y })); [[0, 1], [1, 2], [0, 3], [0, 4], [1, 4], [1, 5], [2, 5], [3, 4], [4, 5], [2, 4], [1, 3]].forEach(([from, to]) => state.edges.push({ id: uniqueEdgeId(), from: state.nodes[from].id, to: state.nodes[to].id, weight: Math.floor(Math.random() * 19) + 1, directed: false })); render(); toast('Weighted sample graph generated'); }
+  function addNode(x = 180 + Math.random() * 640, y = 150 + Math.random() * 390) { const id = `N${state.nextId++}`; state.nodes.push({ id, label: id, color: colors[(state.nextId - 2) % colors.length], x, y }); select('node', id); toast(`${id} added`, 'success'); }
+  function sampleGraph() { state.nodes = []; state.edges = []; state.selected = null; state.path = []; state.mode = 'select'; state.nextId = 1; [[210, 170], [500, 130], [790, 180], [180, 430], [500, 500], [820, 420]].forEach(([x, y]) => state.nodes.push({ id: `N${state.nextId++}`, label: `N${state.nextId - 1}`, color: colors[(state.nextId - 2) % colors.length], x, y })); [[0, 1], [1, 2], [0, 3], [0, 4], [1, 4], [1, 5], [2, 5], [3, 4], [4, 5], [2, 4], [1, 3]].forEach(([from, to]) => state.edges.push({ id: uniqueEdgeId(), from: state.nodes[from].id, to: state.nodes[to].id, weight: Math.floor(Math.random() * 19) + 1, directed: false })); render(); toast('Weighted sample graph generated', 'success'); }
   function simplifyGraph() {
     if (state.nodes.length < 2 || state.edges.length === 0) {
       const message = 'Add a connected graph with at least two nodes first.';
       setExplanation('Minimum spanning tree', message, [{ text: 'A spanning tree connects every node in the graph.', complete: true }, { text: 'Add nodes and edges so the graph is connected.', active: true }], 'Cannot complete');
-      toast(message);
+      toast(message, 'error');
       return false;
     }
     const parent = new Map(state.nodes.map(node => [node.id, node.id]));
@@ -54,22 +54,22 @@
     if (chosen.length < state.nodes.length - 1) {
       const message = 'The graph is disconnected, so it has no spanning tree.';
       setExplanation('Minimum spanning tree', message, [{ text: 'Sort edges by increasing weight.', complete: true }, { text: 'Keep an edge when it joins two separate components.', complete: true }, { text: 'Some nodes remain disconnected; connect the components and try again.', active: true }], 'Cannot complete');
-      toast('MST needs a connected graph');
+      toast('MST needs a connected graph', 'error');
       return false;
     }
     state.edges = chosen;
     state.selected = null;
     state.path = [];
     render();
-    toast(`Minimum spanning tree: ${chosen.length} edges`);
+    toast(`Minimum spanning tree: ${chosen.length} edges`, 'success');
     return true;
   }
   function calculateShortestPath(start, end) { const distance = new Map(state.nodes.map(node => [node.id, Infinity])), previous = new Map(), unvisited = new Set(state.nodes.map(node => node.id)); distance.set(start, 0); while (unvisited.size) { let current = null; for (const id of unvisited) if (current === null || distance.get(id) < distance.get(current)) current = id; if (current === null || distance.get(current) === Infinity) break; unvisited.delete(current); if (current === end) break; for (const edge of state.edges) { const neighbor = edge.from === current ? edge.to : (!edge.directed && edge.to === current ? edge.from : null); if (!neighbor || !unvisited.has(neighbor)) continue; const next = distance.get(current) + Number(edge.weight || 0); if (next < distance.get(neighbor)) { distance.set(neighbor, next); previous.set(neighbor, current); } } } if (!previous.has(end) && start !== end) return null; const path = []; for (let id = end; id !== undefined; id = previous.get(id)) path.unshift(id); return { path, distance: distance.get(end) }; }
-  function shortestPath() { if (state.nodes.length < 2 || !state.edges.length) { toast('Add a connected graph first'); return; } state.mode = 'path'; state.pathStart = null; state.path = []; state.selected = null; render(); toast('Choose a source node'); }
-  function removeSelected() { if (currentStructure === 'array') { removeArrayValue(); return; } const selection = state.selected; if (!selection) return; if (selection.type === 'node') { state.nodes = state.nodes.filter(node => node.id !== selection.id); state.edges = state.edges.filter(edge => edge.from !== selection.id && edge.to !== selection.id); } else state.edges = state.edges.filter(edge => edge.id !== selection.id); state.selected = null; state.path = []; render(); toast('Selection deleted'); }
-  $('add-node').onclick = () => { state.mode = 'node'; addNode(); state.mode = 'select'; render(); }; $('add-edge').onclick = () => { if (state.nodes.length < 2) { toast('Add at least two nodes first'); return; } state.mode = 'edge'; state.edgeStart = null; render(); }; $('sample-graph').onclick = sampleGraph; $('simplify-graph').onclick = simplifyGraph; $('shortest-path').onclick = shortestPath; $('delete-selected').onclick = removeSelected;
-  $('clear-graph').onclick = () => { state.nodes = []; state.edges = []; state.selected = null; state.path = []; render(); toast('Graph cleared'); }; $('fit-graph').onclick = () => { if (!state.nodes.length) { toast('There is nothing to fit'); return; } const xs = state.nodes.map(node => node.x), ys = state.nodes.map(node => node.y), minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys), scale = Math.min(760 / Math.max(1, maxX - minX), 430 / Math.max(1, maxY - minY), 1); state.nodes.forEach(node => { node.x = 500 + (node.x - (minX + maxX) / 2) * scale; node.y = 325 + (node.y - (minY + maxY) / 2) * scale; }); render(); toast('Graph fitted to canvas'); };
-  $('node-form').onsubmit = event => { event.preventDefault(); const node = nodeById(state.selected.id); node.label = $('node-label').value.trim() || node.id; node.color = $('node-color').value; render(); toast('Node updated'); }; $('edge-form').onsubmit = event => { event.preventDefault(); const edge = state.edges.find(item => item.id === state.selected.id); edge.weight = Number($('edge-weight').value) || 0; edge.directed = $('edge-directed').checked; render(); toast('Edge updated'); };
+  function shortestPath() { if (state.nodes.length < 2 || !state.edges.length) { toast('Add a connected graph first', 'error'); return; } state.mode = 'path'; state.pathStart = null; state.path = []; state.selected = null; render(); toast('Choose a source node'); }
+  function removeSelected() { if (currentStructure === 'array') { removeArrayValue(); return; } const selection = state.selected; if (!selection) return; if (selection.type === 'node') { state.nodes = state.nodes.filter(node => node.id !== selection.id); state.edges = state.edges.filter(edge => edge.from !== selection.id && edge.to !== selection.id); } else state.edges = state.edges.filter(edge => edge.id !== selection.id); state.selected = null; state.path = []; render(); toast('Selection deleted', 'success'); }
+  $('add-node').onclick = () => { state.mode = 'node'; addNode(); state.mode = 'select'; render(); }; $('add-edge').onclick = () => { if (state.nodes.length < 2) { toast('Add at least two nodes first', 'error'); return; } state.mode = 'edge'; state.edgeStart = null; render(); }; $('sample-graph').onclick = sampleGraph; $('simplify-graph').onclick = simplifyGraph; $('shortest-path').onclick = shortestPath; $('delete-selected').onclick = removeSelected;
+  $('clear-graph').onclick = () => { state.nodes = []; state.edges = []; state.selected = null; state.path = []; render(); toast('Graph cleared', 'success'); }; $('fit-graph').onclick = () => { if (!state.nodes.length) { toast('There is nothing to fit', 'error'); return; } const xs = state.nodes.map(node => node.x), ys = state.nodes.map(node => node.y), minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys), scale = Math.min(760 / Math.max(1, maxX - minX), 430 / Math.max(1, maxY - minY), 1); state.nodes.forEach(node => { node.x = 500 + (node.x - (minX + maxX) / 2) * scale; node.y = 325 + (node.y - (minY + maxY) / 2) * scale; }); render(); toast('Graph fitted to canvas', 'success'); };
+  $('node-form').onsubmit = event => { event.preventDefault(); const node = nodeById(state.selected.id); node.label = $('node-label').value.trim() || node.id; node.color = $('node-color').value; render(); toast('Node updated', 'success'); }; $('edge-form').onsubmit = event => { event.preventDefault(); const edge = state.edges.find(item => item.id === state.selected.id); edge.weight = Number($('edge-weight').value) || 0; edge.directed = $('edge-directed').checked; render(); toast('Edge updated', 'success'); };
   svg.addEventListener('click', event => {
     if (event.target === svg || event.target.classList.contains('canvas-grid')) {
       state.selected = null;
@@ -89,7 +89,7 @@
           state.mode = 'select';
           state.edgeStart = null;
           select('edge', edge.id);
-          toast('Edge added');
+          toast('Edge added', 'success');
         }
       } else if (state.mode === 'path') {
         if (!state.pathStart) {
@@ -109,7 +109,7 @@
             setExplanation('Dijkstra shortest path', `No path connects ${start} to ${id}.`, [{ text: `Start at ${start} with distance 0.`, complete: true }, { text: 'Visit every reachable node and update its neighbors.', complete: true }, { text: `${id} is unreachable from ${start}.`, active: true }], 'No path');
           }
           render();
-          toast(result ? `Shortest path found · total weight ${result.distance}` : 'No path exists between those nodes');
+          toast(result ? `Shortest path found · total weight ${result.distance}` : 'No path exists between those nodes', result ? 'success' : 'error');
         }
       } else select('node', id);
       return;
@@ -124,7 +124,7 @@
     state.edges.forEach(edge => { adjacency.get(edge.from)?.push({ node: edge.to, edge }); if (!edge.directed) adjacency.get(edge.to)?.push({ node: edge.from, edge }); });
     const visit = (id, parent) => { visited.add(id); active.add(id); for (const item of adjacency.get(id) || []) { if (!item.edge.directed && item.node === parent) continue; if (!visited.has(item.node)) { parentEdge.set(item.node, item.edge); visit(item.node, id); } else if (active.has(item.node) || (!item.edge.directed && parentEdge.get(id)?.id !== item.edge.id)) { state.cycleEdges.push(item.edge.id); state.cycleNodes.push(id, item.node); } } active.delete(id); };
     state.nodes.forEach(node => { if (!visited.has(node.id)) visit(node.id, null); }); state.cycleEdges = [...new Set(state.cycleEdges)]; state.cycleNodes = [...new Set(state.cycleNodes)];
-    if (state.cycleEdges.length) { setExplanation('Cycle detection', `A cycle was found involving ${state.cycleNodes.join(', ')}.`, [{ text: 'Traverse each connected component while tracking visited nodes.', complete: true }, { text: 'A visited node reached through another route indicates a cycle.', complete: true }, { text: `Result: highlighted ${state.cycleEdges.length} cycle edge${state.cycleEdges.length === 1 ? '' : 's'}.`, active: true }], 'Cycle found'); toast('Cycle detected and highlighted'); } else { setExplanation('Cycle detection', 'No cycles were found in the current graph.', [{ text: 'Traverse each connected component while tracking visited nodes.', complete: true }, { text: 'No visited node was reached through another route.', active: true }, { text: 'Result: the graph is acyclic.' }], 'No cycles'); toast('No cycles detected'); } render();
+    if (state.cycleEdges.length) { setExplanation('Cycle detection', `A cycle was found involving ${state.cycleNodes.join(', ')}.`, [{ text: 'Traverse each connected component while tracking visited nodes.', complete: true }, { text: 'A visited node reached through another route indicates a cycle.', complete: true }, { text: `Result: highlighted ${state.cycleEdges.length} cycle edge${state.cycleEdges.length === 1 ? '' : 's'}.`, active: true }], 'Cycle found'); toast('Cycle detected and highlighted', 'success'); } else { setExplanation('Cycle detection', 'No cycles were found in the current graph.', [{ text: 'Traverse each connected component while tracking visited nodes.', complete: true }, { text: 'No visited node was reached through another route.', active: true }, { text: 'Result: the graph is acyclic.' }], 'No cycles'); toast('No cycles detected', 'success'); } render();
   }
   $('detect-cycles').onclick = detectCycles;
   const originalRender = render;
@@ -158,11 +158,11 @@
     if (hasSelection) $('array-value').value = values[arrayState.selected];
   }
   function removeArrayValue() {
-    if (arrayState.selected === null) { toast('Select an array element first'); return; }
+    if (arrayState.selected === null) { toast('Select an array element first', 'error'); return; }
     arrayState.values.splice(arrayState.selected, 1);
     arrayState.selected = arrayState.values.length ? Math.min(arrayState.selected, arrayState.values.length - 1) : null;
     render();
-    toast('Array element removed');
+    toast('Array element removed', 'success');
   }
   function switchStructure(structure) {
     currentStructure = structure;
@@ -181,38 +181,40 @@
   }
   $('data-structure-select').addEventListener('change', event => switchStructure(event.target.value));
   $('create-array').onclick = () => {
-    if (arrayState.values.length) { toast('Remove the current elements before creating a new array'); return; }
+    if (arrayState.values.length) { toast('Remove the current elements before creating a new array', 'error'); return; }
     arrayState.values = [0];
     arrayState.selected = 0;
-    setExplanation('Array created', 'An array with one numeric element is ready.', [{ text: 'Create an array containing one element.', complete: true }, { text: 'Select the element to update its value.', active: true }], 'Ready');
+    setExplanation('Array created', 'An array with one numeric element is ready.', [{ text: 'Create an array containing one element.', complete: true }, { text: 'Select the element to update its value.', active: true }], 'Complete');
     render();
+    toast('Array created', 'success');
   };
   $('append-array').onclick = () => {
     const input = $('append-value');
     const value = Number(input.value);
-    if (input.value.trim() === '' || !Number.isFinite(value)) { toast('Enter a valid number to append'); return; }
+    if (input.value.trim() === '' || !Number.isFinite(value)) { toast('Enter a valid number to append', 'error'); return; }
     arrayState.values.push(value);
     arrayState.selected = arrayState.values.length - 1;
     render();
-    toast('Value appended');
+    toast('Value appended', 'success');
   };
   $('remove-array').onclick = removeArrayValue;
   $('sample-array').onclick = () => {
     const length = Math.floor(Math.random() * 7) + 4;
     arrayState.values = Array.from({ length }, () => Math.floor(Math.random() * 100));
     arrayState.selected = null;
-    setExplanation('Random array', `Generated ${length} numeric elements with values from 0 to 99.`, [{ text: 'Choose a random array length.', complete: true }, { text: 'Generate an integer from 0 to 99 for each element.', complete: true }, { text: 'Sort the array before using Binary search, or explore Bubble sort and Quicksort.', active: true }], 'Ready');
+    setExplanation('Random array', `Generated ${length} numeric elements with values from 0 to 99.`, [{ text: 'Choose a random array length.', complete: true }, { text: 'Generate an integer from 0 to 99 for each element.', complete: true }, { text: 'Sort the array before using Binary search, or explore Bubble sort and Quicksort.', active: true }], 'Complete');
     render();
+    toast('Random array generated', 'success');
   };
   $('array-form').onsubmit = event => {
     event.preventDefault();
     if (arrayState.selected === null) return;
     const input = $('array-value');
     const value = Number(input.value);
-    if (input.value.trim() === '' || !Number.isFinite(value)) { toast('Enter a valid number'); return; }
+    if (input.value.trim() === '' || !Number.isFinite(value)) { toast('Enter a valid number', 'error'); return; }
     arrayState.values[arrayState.selected] = value;
     render();
-    toast('Array value updated');
+    toast('Array value updated', 'success');
   };
   arrayCanvas.addEventListener('click', event => {
     const element = event.target.closest('[data-index]');
@@ -225,7 +227,7 @@
     render();
   });
   $('bubble-sort').onclick = () => {
-    if (arrayState.values.length < 2) { toast('Create an array with at least two elements'); return; }
+    if (arrayState.values.length < 2) { toast('Create an array with at least two elements', 'error'); return; }
     let swaps = 0, passes = 0;
     for (let end = arrayState.values.length - 1; end > 0; end -= 1) {
       let swapped = false;
@@ -242,10 +244,10 @@
     arrayState.selected = null;
     setExplanation('Bubble sort', `Sorted ${arrayState.values.length} elements in ${passes} pass${passes === 1 ? '' : 'es'} with ${swaps} swap${swaps === 1 ? '' : 's'}.`, [{ text: 'Compare each adjacent pair of elements.', complete: true }, { text: 'Swap a pair when the left value is greater than the right value.', complete: true }, { text: 'Repeat passes until no swaps are needed.', active: true }], 'Complete');
     render();
-    toast('Array sorted with Bubble sort');
+    toast('Array sorted with Bubble sort', 'success');
   };
   $('quick-sort').onclick = () => {
-    if (arrayState.values.length < 2) { toast('Create an array with at least two elements'); return; }
+    if (arrayState.values.length < 2) { toast('Create an array with at least two elements', 'error'); return; }
     const values = arrayState.values;
     const ranges = [[0, values.length - 1]];
     while (ranges.length) {
@@ -274,7 +276,7 @@
     arrayState.selected = null;
     setExplanation('Quicksort', `Sorted ${values.length} elements using partitioning around pivot values.`, [{ text: 'Choose a pivot value from the current range.', complete: true }, { text: 'Partition values so smaller values precede the pivot and larger values follow it.', complete: true }, { text: 'Repeat on each remaining range until sorted.', active: true }], 'Complete');
     render();
-    toast('Array sorted with Quicksort');
+    toast('Array sorted with Quicksort', 'success');
   };
   $('binary-search').onclick = () => {
     arrayState.searchOpen = true;
@@ -326,7 +328,7 @@
       found >= 0 ? 'Found' : 'Not found'
     );
     render();
-    toast(found >= 0 ? `Value found at index ${found}` : 'Value not found');
+    toast(found >= 0 ? `Value found at index ${found}` : 'Value not found', 'success');
   };
   render();
 })();

@@ -5,3 +5,4 @@
 2026-12-11 | User Experience agent | Added explicit Binary search failure feedback in the algorithm guide for unsorted arrays and preserved the entered query so users can sort and retry without retyping.
 2026-12-11 | User Experience agent | Made the error toast state the Binary search failure and ascending-sort reason directly, complementing the persistent explanation and retry flow.
 2026-12-11 | User Experience agent | Moved the unsorted-array failure notice beside the Binary search input as an accessible inline alert; kept retry and cancel feedback local to the action.
+2026-12-11 | User Experience agent | Defined and applied a consistent feedback palette: green for successful actions, red for errors, and neutral styling for progress prompts.
