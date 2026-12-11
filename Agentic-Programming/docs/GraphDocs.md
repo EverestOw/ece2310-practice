@@ -10,5 +10,5 @@ Creates graphs within the canvas. Graphs are composed of nodes and edges. Edges 
 
 ## Algorithms
 - Minimum Spanning Tree
-- Djikstra's Algorithm
+- Dijkstra's Algorithm
 - Detect Cycles within graph

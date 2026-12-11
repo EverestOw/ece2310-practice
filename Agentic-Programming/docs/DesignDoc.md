@@ -4,10 +4,13 @@
 Create an interactable window that visualizes common data structures. The user should be able to interact with elements elements within the data structure. Interactions include: select, create, update, or destroy.
 
 ## Design
-- User interface is to be partitioned into three windows: an action sidebar, a canvas, and a explanation.
+- User interface is to be partitioned into three windows: action sidebar, canvas, and explanation.
 - The canvas contains the visualization of the data structure. It is located in the center. It has a fixed width and height.
-- The action sidebar is to be on the left. It will contain actions  such as create element
+- The action sidebar is to be on the left. It will contain actions such as create element.
 - The explanation shows the step-by-step procedure of the algorithm used. It is a sidebar is on the right.
+
+### Explanation window
+-
 
 ### Supported Data structures
 - Graph requirements are outlined in GraphDocs.md
@@ -19,16 +22,23 @@ Create an interactable window that visualizes common data structures. The user s
 
 
 ## Roles
-There will be three agentic roles:
+There will be the following agentic roles:
 1. Developer agent
 2. User Experience agent
 3. Evaluator agent
 4. Tester agent
 
-Developer agent creates code based on this DesignDoc.md and outputs its process into a log.
+All agentic roles are to:
+- Output it's process into logs specific to each role.
 
-User Experience agent is to define requirements, schemas, or constraints that maximize user experiences for the developer agent to implement. Requirements, schemas, and constraints are to be outputted to a log.
+Developer agent creates code based on any docs in this folder and outputs its process into a log.
 
-Evaluator agent evaluates if the code changes match the intentions of the developer agent. Evaluations are to be outputted to a log.
+User Experience agent is to define requirements, schemas, or constraints that maximize user experiences for the developer agent to implement. Requirements, schemas, and constraints are to be logged
 
-Tester agent runs and tests the code. It will output its tests to a log.
+Evaluator agent evaluates if the code changes match the intentions of the developer agent. Evaluations logged
+
+Tester agent runs and tests the code. It will output its tests to its log.
+
+### Workflow
+- All commits containing changes done by AI must be labeled "AI produced:"
+- Commits cannot stage changes done in the "/docs" folder.
