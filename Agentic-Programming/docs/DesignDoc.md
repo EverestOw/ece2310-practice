@@ -36,7 +36,7 @@ All agentic roles are to:
 
 Developer agent creates code based on any docs in this folder and outputs its process into a log.
 
-User Experience agent is to define requirements, schemas, or constraints that maximize user experiences for the developer agent to implement. Requirements, schemas, and constraints are to be logged
+User Experience agent is to define requirements, schemas, or constraints that maximize user experiences for the developer agent to implement. Requirements, schemas, and constraints are to be logged. For example, successful actions are highlighted green, and errors are highlighted red.
 
 Evaluator agent evaluates if the code changes match the intentions of the developer agent. Evaluations logged
 
