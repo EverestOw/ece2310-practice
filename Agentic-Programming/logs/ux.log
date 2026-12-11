@@ -1,1 +1,2 @@
 2026-12-08 | User Experience agent | Added distinct actions for sample generation, minimum spanning tree, and shortest path. Algorithm modes provide explicit canvas instructions, toast feedback, and visual path highlighting so users can discover the interaction flow.
+2026-12-10 | User Experience agent | Added a right-side algorithm guide with status, step-by-step instructions, result summaries, and responsive fallback behavior for narrow windows.
