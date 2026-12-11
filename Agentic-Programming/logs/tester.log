@@ -1,2 +1,3 @@
 2026-12-03 | Tester agent | Static checks pending runtime browser verification. Confirmed index.html, styles.css, app.js, and logs are present.
 2026-12-03 | Tester agent | JavaScript syntax check passed after adding sample graph and Kruskal MST actions.
+2026-12-08 | Tester agent | Added shortest-path coverage to the implementation; static JavaScript validation follows.

@@ -9,9 +9,7 @@ Create an interactable window that visualizes common data structures. The user s
 - The sidebar is to be on the left.
 
 ### Supported Data structures
-Implement a graph with nodes and edges. Both the nodes and edges must be interactable to the player.
-- Allow the user to generate a sample graph with random weights on edges.
-- Add an action to simplify existing graph on the canvas using minimum spanning tree algorithm
+- Graph requirements are outlined in GraphDocs.md
 
 ## Requirements
 - The application must be able to run on web browsers.
@@ -22,9 +20,13 @@ Implement a graph with nodes and edges. Both the nodes and edges must be interac
 ## Roles
 There will be three agentic roles:
 1. Developer agent
-2. Evaluator agent
-3. Tester agent
+2. User Experience agent
+3. Evaluator agent
+4. Tester agent
+
 Developer agent creates code based on this DesignDoc.md and outputs its process into a log.
+
+User Experience agent is to define requirements, schemas, or constraints that maximize user experiences for the developer agent to implement. Requirements, schemas, and constraints are to be outputted to a log.
 
 Evaluator agent evaluates if the code changes match the intentions of the developer agent. Evaluations are to be outputted to a log.
 
