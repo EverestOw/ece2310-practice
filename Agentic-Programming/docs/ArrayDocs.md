@@ -17,4 +17,4 @@ Creates and renders visualization of an array within the Canvas. Each element of
 ## Algorithms
 - Bubblesort
 - Quicksort
-- Binary search. When action button is clicked, a textfield will temporarily appear to accept user input. Input is the query to search within the array.
+- Binary search. If the array is not sorted, then the user must be notified that the action failed due to the above reason. When action button is clicked, a textfield near the button will appear to accept user input. Input is the query to search within the array. User can accept the textfield to perform the action or reject to cancel the action.
